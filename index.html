@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- 
+NARRATIVE PLAN & IMPLEMENTATION NOTES:
+1. Dual Language Switch: Implemented a robust JS toggle to switch between English (Academic/Professional) and Vietnamese (Natural, Corporate-Casual).
+2. Guardian VN V2 Design Language: 
+   - Typography: 'Be Vietnam Pro' loaded.
+   - Strict 90-degree corners (0px border-radius).
+   - High-contrast brutalist borders & hard drop shadows.
+   - Palette: Absolute White (#FFFFFF), Jet Black (#050505), Guardian Orange (#FF5A00), Grey (#F3F4F6).
+3. "Show, Don't Tell" Content Restructuring: Converted long script paragraphs into structured modular grids: Academic Term -> Reality -> Root Cause -> Proposed Solution. ALL original script content is preserved but visually digestible.
+4. Visualization Highlights: Charts are rendered in grayscale/black to maintain the minimal aesthetic, using Guardian Orange EXCLUSIVELY to highlight the critical data points (the inequity, the revenue drop, the post-intervention success).
+
+CONFIRMATION: NO SVG AND NO MERMAID JS WERE USED IN THIS OUTPUT.
+-->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guardian Vietnam: HRM Strategic Interventions</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;900&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.plot.ly/plotly-2.32.0.min.js"></script>
+<script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                fontFamily: {
+                    sans: ['"Be Vietnam Pro"', 'sans-serif'],
+                },
+                colors: {
+                    gWhite: '#FFFFFF',
+                    gBlack: '#050505',
+                    gOrange: '#FF5A00',
+                    gGrey: '#F3F4F6',
+                    gDarkGrey: '#4B5563'
+                }
+            }
+        }
+    }
+</script>
+<style>
+body {
+    background-color: #FFFFFF;
+    color: #050505;
+    -webkit-font-smoothing: antialiased;
+}
+.chart-container {
+    position: relative;
+    width: 100%;
+    max-width: 700px;
+    margin-left: auto;
+    margin-right: auto;
+    height: 380px;
+    max-height: 450px;
+}
+@media (min-width: 768px) {
+    .chart-container {
+        height: 420px;
+    }
+}
+/* GUARDIAN V2 STRICT DESIGN SYSTEM */
+.strict-box {
+    border: 4px solid #050505;
+    border-radius: 0px !important;
+    background-color: #FFFFFF;
+}
+.strict-box-orange {
+    border: 4px solid #050505;
+    border-radius: 0px !important;
+    background-color: #FF5A00;
+    color: #FFFFFF;
+}
+.strict-box-grey {
+    border: 4px solid #050505;
+    border-radius: 0px !important;
+    background-color: #F3F4F6;
+}
+.strict-box-black {
+    border: 4px solid #050505;
+    border-radius: 0px !important;
+    background-color: #050505;
+    color: #FFFFFF;
+}
+.hard-shadow {
+    box-shadow: 8px 8px 0px 0px #050505;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+.hard-shadow:hover {
+    transform: translate(2px, 2px);
+    box-shadow: 4px 4px 0px 0px #050505;
+}
+.key-takeaway {
+    border-left: 12px solid #FF5A00;
+    background-color: #050505;
+    color: #FFFFFF;
+    padding: 1.5rem;
+    font-size: 1.125rem;
+    font-weight: 700;
+}
+.role-play-grid {
+    display: grid;
+    grid-template-columns: 120px 1fr;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    align-items: start;
+}
+.speaker-tag {
+    background-color: #050505;
+    color: #FFFFFF;
+    padding: 0.5rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    text-align: center;
+    border: 3px solid #050505;
+    font-size: 0.875rem;
+}
+.speaker-tag.orange {
+    background-color: #FF5A00;
+    border-color: #050505;
+}
+.speaker-tag.white {
+    background-color: #FFFFFF;
+    color: #050505;
+    border-color: #050505;
+}
+.dialogue-box {
+    background-color: #F3F4F6;
+    border: 3px solid #050505;
+    padding: 1rem;
+    font-weight: 500;
+}
+.vi { display: none; } /* Default hide Vietnamese */
+</style>
+</head>
+<body class="scroll-smooth">
+
+<nav class="sticky top-0 z-50 bg-gWhite border-b-4 border-gBlack w-full px-6 py-4 flex justify-between items-center">
+    <div class="text-3xl font-black tracking-tighter uppercase">
+        GUARDIAN <span class="text-gOrange">HRM</span>
+    </div>
+    <div class="flex items-center gap-6">
+        <div class="hidden lg:flex space-x-6 font-black text-sm uppercase tracking-widest text-gBlack">
+            <a href="#context" class="hover:text-gOrange transition-colors"><span class="en">Context</span><span class="vi">Bối Cảnh</span></a>
+            <a href="#case1" class="hover:text-gOrange transition-colors"><span class="en">Staff Case</span><span class="vi">Tình Huống 1</span></a>
+            <a href="#case2" class="hover:text-gOrange transition-colors"><span class="en">Manager Case</span><span class="vi">Tình Huống 2</span></a>
+            <a href="#wrapup" class="hover:text-gOrange transition-colors"><span class="en">Conclusion</span><span class="vi">Kết Luận</span></a>
+        </div>
+        <button id="lang-btn" onclick="toggleLanguage()" class="strict-box bg-gOrange text-gWhite font-black px-4 py-2 text-sm uppercase hover:bg-gBlack transition-colors">
+            🇻🇳 Đọc Tiếng Việt
+        </button>
+    </div>
+</nav>
+
+<header class="w-full bg-gGrey border-b-8 border-gBlack py-20 px-6">
+    <div class="max-w-7xl mx-auto flex flex-col items-start gap-8">
+        <div class="inline-block bg-gBlack text-gWhite px-4 py-2 font-black uppercase tracking-widest border-2 border-gBlack">MBA 34 - CFVG - GROUP 13</div>
+        <h1 class="text-6xl md:text-8xl font-black leading-none tracking-tight uppercase text-gBlack">
+            <span class="en">DYSFUNCTIONAL TURNOVER <br><span class="text-gOrange">& STRATEGIC INTERVENTIONS</span></span>
+            <span class="vi">CHẢY MÁU CHẤT XÁM <br><span class="text-gOrange">& GIẢI PHÁP NHÂN SỰ CHIẾN LƯỢC</span></span>
+        </h1>
+        
+        <div class="w-full grid grid-cols-1 xl:grid-cols-3 gap-8 mt-8">
+            <div class="xl:col-span-2 strict-box p-8 hard-shadow">
+                <h3 class="text-xl font-black mb-4 uppercase text-gOrange border-b-4 border-gBlack pb-2 inline-block">
+                    <span class="en">Assignment Brief & Introduction</span>
+                    <span class="vi">Đề Tài & Giới Thiệu</span>
+                </h3>
+                <p class="text-xl font-bold text-gBlack leading-relaxed bg-gGrey p-4 border-2 border-gBlack mb-6">
+                    <span class="en"><strong>Topic:</strong> Please present 2 real cases at your company about job dissatisfaction of 2 positions (staff and manager-level) that led to their leaving, leading to negative consequences for the company (how can the company deal with the whole process) - [role play and analyze the cases].</span>
+                    <span class="vi"><strong>Chủ đề:</strong> Trình bày 2 tình huống thực tế tại công ty về sự bất mãn trong công việc (cấp nhân viên và quản lý) dẫn đến việc rời đi, gây hậu quả tiêu cực cho công ty (cách công ty giải quyết toàn bộ quá trình) - [đóng vai và phân tích].</span>
+                </p>
+                <div class="text-md font-medium text-gDarkGrey space-y-4">
+                    <p class="en"><strong>Welcome, Professor and class.</strong> Today, our group addresses our assigned topic. To accomplish this, we will examine a critical strategic vulnerability: the destructive transition from high <strong>Organizational Citizenship Behavior (OCB)</strong> to <strong>Dysfunctional Voluntary Turnover</strong>.</p>
+                    <p class="en">As someone currently working at Guardian Vietnam, I have witnessed firsthand the immense human capital drain and immediate financial impact our company suffers when we lose high-performing employees to unmanaged job dissatisfaction.</p>
+                    <p class="en">Today, we will not just recite textbook theories. We will bring core human resource management models—focusing deeply on <strong>performance measurement, motivation, and employee retention strategies</strong>—to life through two live role-plays of real, localized cases. We will demonstrate how broken evaluation systems and toxic leadership behaviors accelerate the job withdrawal process, and how strategic HR interventions can ultimately save the company's bottom line.</p>
+                    
+                    <p class="vi"><strong>Chào Thầy và các bạn.</strong> Hôm nay nhóm chúng em sẽ giải quyết chủ đề được giao. Để làm điều này, chúng ta sẽ xem xét một điểm yếu chiến lược cốt tử: Sự chuyển biến tàn phá từ <strong>Hành vi Công dân Tổ chức (OCB)</strong> mức độ cao sang <strong>Nghỉ việc Tự nguyện Gây rối loạn (Dysfunctional Turnover)</strong>.</p>
+                    <p class="vi">Là một người đang trực tiếp làm việc tại Guardian Việt Nam, em đã chứng kiến sự thất thoát chất xám khổng lồ và tác động tài chính tức thì mà công ty phải gánh chịu khi mất đi những nhân sự xuất sắc chỉ vì những bất mãn không được giải quyết.</p>
+                    <p class="vi">Hôm nay, chúng ta sẽ không chỉ đọc lại lý thuyết sách giáo khoa. Nhóm sẽ hiện thực hóa các mô hình Quản trị Nhân sự cốt lõi—tập trung sâu vào <strong>đo lường hiệu suất, động lực và chiến lược giữ chân nhân tài</strong>—thông qua hai vở kịch (role-play) dựa trên tình huống có thật. Chúng ta sẽ thấy các hệ thống đánh giá hỏng hóc và thói lãnh đạo độc hại đẩy nhanh quá trình rút lui khỏi công việc (job withdrawal) như thế nào, và cách các giải pháp HR chiến lược có thể cứu vãn lợi nhuận của công ty.</p>
+                </div>
+            </div>
+            
+            <div class="strict-box-black p-8 hard-shadow flex flex-col justify-center">
+                <h3 class="text-2xl font-black mb-6 uppercase text-gWhite border-b-4 border-gOrange pb-2">
+                    <span class="en">Analysis Frameworks</span>
+                    <span class="vi">Mô Hình Phân Tích</span>
+                </h3>
+                <ul class="text-left font-bold space-y-4 text-xl text-gWhite">
+                    <li class="flex items-center"><span class="text-gOrange text-3xl mr-3">&#9632;</span> <span class="en">Job Design & Complexity</span><span class="vi">Thiết Kế Công Việc</span></li>
+                    <li class="flex items-center"><span class="text-gOrange text-3xl mr-3">&#9632;</span> <span class="en">Motivation & Equity</span><span class="vi">Động Lực & Công Bằng</span></li>
+                    <li class="flex items-center"><span class="text-gOrange text-3xl mr-3">&#9632;</span> <span class="en">Performance Mgt.</span><span class="vi">Quản Trị Hiệu Suất</span></li>
+                    <li class="flex items-center"><span class="text-gOrange text-3xl mr-3">&#9632;</span> <span class="en">Employee Retention</span><span class="vi">Giữ Chân Nhân Sự</span></li>
+                    <li class="flex items-center"><span class="text-gOrange text-3xl mr-3">&#9632;</span> <span class="en">HRM Outcomes</span><span class="vi">Đầu Ra Nhân Sự</span></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</header>
+
+<main class="w-full">
+
+    <!-- THE ECOSYSTEM -->
+    <section id="context" class="w-full py-24 px-6 bg-gWhite border-b-8 border-gBlack">
+        <div class="max-w-7xl mx-auto">
+            <div class="mb-12">
+                <div class="text-gOrange font-black tracking-widest uppercase mb-2 text-xl">The Ecosystem</div>
+                <h2 class="text-5xl md:text-7xl font-black text-gBlack uppercase">Guardian Vietnam</h2>
+                <p class="text-xl font-bold text-gDarkGrey mt-4 max-w-4xl">
+                    <span class="en">To thoroughly analyze these cases, we must first establish the highly pressurized corporate ecosystem. Understanding our macroeconomic and structural realities is crucial for identifying exactly why the HR systems failed.</span>
+                    <span class="vi">Để phân tích triệt để, chúng ta phải hiểu rõ hệ sinh thái doanh nghiệp đầy áp lực này. Hiểu được thực tế vĩ mô và cấu trúc là cốt lõi để nhận diện chính xác tại sao hệ thống HR lại sụp đổ.</span>
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+                <!-- Metric 1 -->
+                <div class="strict-box-grey p-6 hard-shadow border-t-8 border-gBlack lg:col-span-1 flex flex-col">
+                    <h3 class="font-black text-gBlack mb-2 uppercase text-lg"><span class="en">Macro Market</span><span class="vi">Thị Trường Vĩ Mô</span></h3>
+                    <p class="text-4xl font-black text-gBlack my-2">$3B</p>
+                    <p class="text-sm text-gDarkGrey font-medium mt-auto">
+                        <span class="en">Vietnamese health & beauty retail market projected value by 2026. Shifted from volume-driven to value-driven, personalized premium experiences.</span>
+                        <span class="vi">Thị trường bán lẻ sức khỏe & sắc đẹp VN dự kiến đạt 3 tỷ USD vào 2026. Chuyển dịch từ mở rộng số lượng sang trải nghiệm tư vấn cao cấp.</span>
+                    </p>
+                </div>
+                
+                <!-- Metric 2 -->
+                <div class="strict-box p-6 hard-shadow border-t-8 border-gOrange lg:col-span-2 flex flex-col">
+                    <h3 class="font-black text-gBlack mb-2 uppercase text-lg"><span class="en">Structure & Culture</span><span class="vi">Cấu Trúc & Văn Hóa</span></h3>
+                    <p class="text-3xl font-black text-gOrange my-2 uppercase tracking-tighter"><span class="en">Matrix vs. Hierarchy</span><span class="vi">Ma Trận Phương Tây vs "Thể Diện"</span></p>
+                    <p class="text-sm text-gDarkGrey font-medium mt-auto">
+                        <span class="en">Subsidiary of Pan-Asian DFI Retail Group. Executive team is highly matrixed expecting Western agility. Frontline execution is entrenched in Vietnamese <strong>High Power Distance, Collectivism, and 'Thể diện' (Saving Face)</strong> and group harmony.</span>
+                        <span class="vi">Thuộc tập đoàn DFI toàn châu Á. Lãnh đạo cấp cao quản lý theo mô hình ma trận phương Tây đòi hỏi sự linh hoạt. Nhưng thực thi tại cửa hàng lại mang nặng tính <strong>Quyền lực cao, Chủ nghĩa Tập thể, và văn hóa "Giữ Thể Diện"</strong>.</span>
+                    </p>
+                </div>
+
+                <!-- Metric 3 -->
+                <div class="strict-box p-6 hard-shadow border-t-8 border-gOrange lg:col-span-1 flex flex-col">
+                    <h3 class="font-black text-gBlack mb-2 uppercase text-lg"><span class="en">Job Design</span><span class="vi">Thiết Kế Công Việc</span></h3>
+                    <p class="text-4xl font-black text-gBlack my-2">10K+ <span class="text-xl">SKUs</span></p>
+                    <p class="text-sm text-gDarkGrey font-medium mt-auto">
+                        <span class="en">Escalated <strong>Task Complexity</strong>. Traditional cashiers transformed into 'Beauty Advisors' mastering consultative sales across 'Tornado+' concepts.</span>
+                        <span class="vi"><strong>Độ phức tạp công việc</strong> tăng vọt. Thu ngân truyền thống bị ép tiến hóa thành 'Beauty Advisor', phải tư vấn chuyên sâu hơn 10.000 sản phẩm.</span>
+                    </p>
+                </div>
+
+                <!-- Metric 4 -->
+                <div class="strict-box-orange p-6 hard-shadow lg:col-span-1 flex flex-col">
+                    <h3 class="font-black text-gWhite mb-2 uppercase text-lg"><span class="en">Compensation</span><span class="vi">Lương Thưởng</span></h3>
+                    <p class="text-4xl font-black text-gWhite my-2">$200</p>
+                    <p class="text-sm text-gWhite font-medium mt-auto">
+                        <span class="en">Statutory base salary (~$200/month). Augmented by incentives. Entry-level base remains a <strong>persistent grievance</strong> given high expertise expectations.</span>
+                        <span class="vi">Lương cơ bản chỉ ở mức tối thiểu (~$200/tháng). Thu nhập phụ thuộc hoa hồng. Đây là <strong>nguyên nhân gây bất mãn dai dẳng</strong> so với khối lượng kiến thức bị yêu cầu.</span>
+                    </p>
+                </div>
+
+                <!-- Metric 5 -->
+                <div class="strict-box-black p-6 hard-shadow lg:col-span-3 flex flex-col justify-center">
+                    <h3 class="font-black text-gOrange uppercase text-2xl mb-2"><span class="en">Performance Management Catalyst</span><span class="vi">Ngòi Nổ Đánh Giá Hiệu Suất</span></h3>
+                    <p class="text-md text-gWhite font-medium">
+                        <span class="en">We utilize rigorous <strong>Management by Objectives (MBO)</strong> frameworks. Frontline KPIs are ruthlessly tied to store revenue, inventory accuracy, and a highly controversial <strong>'Mystery Shopping'</strong> program that generates intense internal friction.</span>
+                        <span class="vi">Áp dụng hệ thống <strong>Quản trị theo Mục tiêu (MBO)</strong> khắc nghiệt. KPI gắn chặt vào doanh thu, tồn kho và đặc biệt là chương trình <strong>'Khách hàng Bí ẩn' (Mystery Shopping)</strong> gây ra vô vàn ma sát nội bộ giữa nhân viên và quản lý.</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CASE 1: STAFF LEVEL -->
+    <section id="case1" class="w-full py-24 px-6 bg-gGrey border-b-8 border-gBlack">
+        <div class="max-w-7xl mx-auto">
+            <div class="mb-12">
+                <div class="text-gOrange font-black tracking-widest uppercase mb-2 text-2xl"><span class="en">Case 1: Staff Level</span><span class="vi">Tình Huống 1: Cấp Nhân Viên</span></div>
+                <h2 class="text-5xl md:text-7xl font-black text-gBlack uppercase leading-none"><span class="en">The "Fairness" Crisis</span><span class="vi">Khủng Hoảng Sự "Công Bằng"</span></h2>
+            </div>
+
+            <!-- Role Play & Context -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
+                <!-- Setting Scene -->
+                <div class="space-y-6">
+                    <div class="strict-box p-6 hard-shadow border-l-8 border-gBlack">
+                        <h3 class="text-xl font-black text-gBlack uppercase mb-2">1. <span class="en">Setting the Scene</span><span class="vi">Bối Cảnh Nhân Vật (Q4 2025)</span></h3>
+                        <div class="space-y-4 mt-4">
+                            <div class="bg-gGrey p-4 border-2 border-gBlack">
+                                <p class="font-black text-gOrange uppercase mb-1"><span class="en">The 'A' Player: Lâm (23)</span><span class="vi">Nhân viên xuất sắc: Lâm (23)</span></p>
+                                <p class="text-sm font-medium">
+                                    <span class="en">Gen Z, Senior Beauty Advisor. <strong>KPIs: 'A' (Outstanding).</strong> 15% conversion rate, perfect inventory, aces Mystery Shopping.</span>
+                                    <span class="vi">Gen Z, Senior Beauty Advisor. <strong>KPIs: Loại 'A' (Xuất sắc).</strong> Tỷ lệ chốt sale 15%, kiểm kho chuẩn 100%, luôn đạt điểm tối đa Mystery Shopping.</span>
+                                </p>
+                            </div>
+                            <div class="bg-gWhite p-4 border-2 border-gBlack">
+                                <p class="font-black text-gBlack uppercase mb-1"><span class="en">The Referent Other: Minh (25)</span><span class="vi">Người để so sánh: Minh (25)</span></p>
+                                <p class="text-sm font-medium">
+                                    <span class="en">Beauty Advisor. Same level, <strong>+2 years tenure</strong>. <strong>KPIs: 'C' (Average/Poor).</strong> Routinely exhibits absenteeism during peak hours.</span>
+                                    <span class="vi">Beauty Advisor. Cùng cấp bậc nhưng <strong>làm lâu hơn 2 năm</strong>. <strong>KPIs: Loại 'C' (Kém/Trung bình).</strong> Thường xuyên trốn việc vào giờ cao điểm.</span>
+                                </p>
+                            </div>
+                            <div class="bg-gBlack text-gWhite p-4 border-2 border-gBlack">
+                                <p class="font-black text-gOrange uppercase mb-1"><span class="en">The Catalyst</span><span class="vi">Giọt Nước Tràn Ly</span></p>
+                                <p class="text-sm font-medium">
+                                    <span class="en">Lâm exhausted absorbing Minh’s workload. Lâm uses 'Voice'; Manager demands 'empathy' to save 'Thể diện'. Ultimate trigger: <strong>Lâm discovers Minh’s base salary is 20% higher, purely due to tenure.</strong></span>
+                                    <span class="vi">Lâm kiệt sức vì phải gánh việc cho Minh. Lâm lên tiếng phàn nàn, Quản lý bảo phải "thông cảm" để giữ 'Thể diện' cho cửa hàng. Điểm bùng nổ: <strong>Lâm phát hiện lương cơ bản của Minh cao hơn 20% chỉ vì làm lâu năm hơn.</strong></span>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Exit Interview -->
+                <div class="strict-box p-6 bg-gWhite hard-shadow border-t-8 border-gOrange flex flex-col">
+                    <h3 class="text-xl font-black text-gBlack mb-2 uppercase">2. <span class="en">Role Play: The Exit Interview</span><span class="vi">Role Play: Phỏng vấn nghỉ việc</span></h3>
+                    <p class="text-xs font-bold text-gDarkGrey mb-6 uppercase tracking-widest border-b-2 border-gBlack pb-4">
+                        <span class="en">Context: Store Manager's back office. Long (Lâm) hands resignation to Nguyen (Mr. Nam, HR).</span>
+                        <span class="vi">Bối cảnh: Phòng kho cửa hàng. Long (Lâm) nộp đơn nghỉ việc cho Nguyên (Anh Nam - HR).</span>
+                    </p>
+                    
+                    <div class="role-play-grid">
+                        <div class="speaker-tag orange">Mr. Nam (HR)</div>
+                        <div class="dialogue-box text-sm">
+                            <span class="en">"Lâm, I was shocked to get your resignation. Your conversion rates and Mystery Shopping scores are literally the best in District 1. What's really going on?"</span>
+                            <span class="vi">"Lâm, anh thực sự sốc khi nhận đơn của em sáng nay. Tỷ lệ chốt sale và điểm dịch vụ của em đang đứng đầu toàn Quận 1 cơ mà. Có chuyện gì đang xảy ra vậy?"</span>
+                        </div>
+                        
+                        <div class="speaker-tag white">Lâm</div>
+                        <div class="dialogue-box bg-gWhite text-sm">
+                            <span class="en">"Mr. Nam, those dashboard numbers don't show the reality on the floor. I've been doing two jobs. Minh vanishes during rush hour. I complained, but the Manager told me to 'sympathize' to keep the peace because Minh is older. I'm burning myself out."</span>
+                            <span class="vi">"Anh Nam, mấy con số trên hệ thống đâu có phản ánh cảnh ngoài cửa hàng. Nửa năm nay em gánh việc cho 2 người. Cứ giờ cao điểm là anh Minh lại trốn vào kho. Em báo cáo với Cửa hàng trưởng thì ảnh bảo em 'thông cảm' cho êm chuyện vì anh Minh lớn tuổi hơn. Em kiệt sức rồi."</span>
+                        </div>
+                        
+                        <div class="speaker-tag orange">Mr. Nam (HR)</div>
+                        <div class="dialogue-box text-sm">
+                            <span class="en">"Listen, don't quit over a scheduling issue. We can look at rebalancing the shifts. I can start a disciplinary process for Minh..."</span>
+                            <span class="vi">"Nghe này, đừng vì chuyện xếp ca mà nghỉ việc. Anh sẽ cho sắp xếp lại ca làm. Anh có thể bắt đầu quy trình kỷ luật Minh..."</span>
+                        </div>
+                        
+                        <div class="speaker-tag white">Lâm</div>
+                        <div class="dialogue-box bg-gWhite text-sm">
+                            <span class="en">"It's too late. The workload was bad enough, but finding out Minh makes 20% more base pay than I do? Just because of his tenure? I'm hitting every target, but Guardian rewards his tenure over my actual work. Watsons offered me a salary matching my output. I don't trust the system here."</span>
+                            <span class="vi">"Anh ơi muộn rồi. Việc mệt thì chớ, nhưng khi em biết lương cứng của anh Minh cao hơn em 20% thì sao? Chỉ vì anh ấy làm lâu hơn? Em gánh số, cày bục mặt, nhưng Guardian lại trả tiền cho cái thâm niên chứ không phải năng lực thực tế. Bên Watsons vừa offer em mức lương cứng đúng với thực lực. Em mất niềm tin vào hệ thống ở đây rồi."</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analysis Structure: Academic -> Reality -> Root Cause -> Solution -->
+            <div class="strict-box p-8 bg-gWhite hard-shadow mb-12">
+                <h3 class="text-3xl font-black text-gBlack uppercase mb-8 border-b-4 border-gBlack pb-2">3. <span class="en">Analysis & Strategic Solutions</span><span class="vi">Phân tích & Giải pháp chiến lược</span></h3>
+                
+                <!-- ROW 1: OUTCOMES -->
+                <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-8 items-stretch">
+                    <div class="bg-gBlack text-gWhite p-4 flex flex-col justify-center">
+                        <p class="font-black uppercase text-xl text-gOrange"><span class="en">Academic Concept</span><span class="vi">Khái niệm học thuật</span></p>
+                        <p class="text-lg font-bold">HRM Outcomes (Session 8)</p>
+                    </div>
+                    <div class="bg-gGrey p-4 border-2 border-gBlack lg:col-span-3 flex flex-col justify-center">
+                        <p class="font-black text-gBlack uppercase mb-1"><span class="en">The Reality: Dysfunctional Voluntary Turnover</span><span class="vi">Thực tế: Nghỉ việc tự nguyện gây thiệt hại</span></p>
+                        <p class="text-sm font-medium">
+                            <span class="en">Lâm's exit triggered a catastrophic loss. Direct sales plunged: <strong>150 million VND/month lost</strong> in unconverted premium sales. High-tier VIP customers severed relationships and followed Lâm to Watsons. Exorbitant HRM drain: Replacement cost exceeded <strong>150% of Lâm's base salary</strong> for 10K SKU onboarding, plus premium overtime bleed.</span>
+                            <span class="vi">Sự ra đi của Lâm gây thiệt hại thảm khốc. Doanh số bốc hơi tức thì: <strong>Mất 150 triệu VND/tháng</strong> doanh số hàng cao cấp. Khách VIP quen mặt lập tức cắt quan hệ và sang Watsons mua hàng của Lâm. Tổn thất nhân sự khổng lồ: Chi phí tuyển mới và đào tạo lại 10.000 SKU tốn hơn <strong>150% lương cơ bản của Lâm</strong>, chưa kể quỹ lương OT phình to do thiếu người.</span>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- ROW 2: ROOT CAUSE 1 (EQUITY) -->
+                <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-8 items-stretch">
+                    <div class="bg-gBlack text-gWhite p-4 flex flex-col justify-center">
+                        <p class="font-black uppercase text-xl text-gOrange"><span class="en">Root Cause 1</span><span class="vi">Nguyên nhân 1</span></p>
+                        <p class="text-lg font-bold">Equity Theory (Session 7)</p>
+                    </div>
+                    <div class="bg-gGrey p-4 border-2 border-gBlack lg:col-span-1 flex flex-col justify-center">
+                        <p class="font-black text-gBlack uppercase mb-1"><span class="en">The Breakdown</span><span class="vi">Sự sụp đổ</span></p>
+                        <p class="text-sm font-medium">
+                            <span class="en">Severe <strong>Distributive Justice Violation</strong> (absorbed double inputs, received 20% fewer outcomes). <strong>Interactional Justice Violation</strong> (Manager dismissed Lâm's 'Voice').</span>
+                            <span class="vi">Vi phạm nghiêm trọng <strong>Công bằng Phân phối</strong> (bỏ ra gấp đôi sức lực nhưng nhận về ít hơn 20% lương). Vi phạm <strong>Công bằng Tương tác</strong> (Quản lý gạt bỏ lời phàn nàn của Lâm).</span>
+                        </p>
+                    </div>
+                    <div class="strict-box p-4 bg-gWhite lg:col-span-2 flex flex-col justify-center">
+                        <p class="font-black text-gBlack uppercase mb-2 text-center"><span class="en">Visualizing Distributive Injustice</span><span class="vi">Trực quan hóa Bất công Phân phối</span></p>
+                        <div class="chart-container" style="height: 200px;">
+                            <canvas id="equityChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ROW 3: ROOT CAUSE 2 (PERFORMANCE) -->
+                <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-8 items-stretch">
+                    <div class="bg-gBlack text-gWhite p-4 flex flex-col justify-center">
+                        <p class="font-black uppercase text-xl text-gOrange"><span class="en">Root Cause 2</span><span class="vi">Nguyên nhân 2</span></p>
+                        <p class="text-lg font-bold">Performance Management Failure (Session 6) & Mobility Model</p>
+                    </div>
+                    <div class="bg-gGrey p-4 border-2 border-gBlack lg:col-span-3 flex flex-col justify-center">
+                        <p class="font-black text-gBlack uppercase mb-1"><span class="en">The Breakdown</span><span class="vi">Sự sụp đổ</span></p>
+                        <p class="text-sm font-medium">
+                            <span class="en">Subjective appraisal lacked Validity. Manager committed a <strong>Contrast Error</strong> influenced by cultural bias ('Thể diện'). Chose conflict-avoidance over Progressive Discipline. High <strong>Desirability to Leave</strong> met High <strong>Ease of Movement</strong> (Watsons poaching).</span>
+                            <span class="vi">Hệ thống đánh giá cảm tính thiếu Giá trị đo lường (Validity). Quản lý mắc <strong>Lỗi Tương phản (Contrast Error)</strong> do bị ảnh hưởng bởi văn hóa nể nang ('Giữ thể diện'). Chọn cách né tránh xung đột thay vì Kỷ luật Lũy tiến (Progressive Discipline). <strong>Khát khao rời đi</strong> cao gặp ngay <strong>Mức độ Dễ dàng di chuyển</strong> cao (bị Watsons săn đón).</span>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- ROW 4: PROPOSED SOLUTION & INVESTIGATION -->
+                <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 items-stretch">
+                    <div class="bg-gOrange text-gWhite p-4 flex flex-col justify-center">
+                        <p class="font-black uppercase text-xl text-gBlack"><span class="en">Investigation & Fix</span><span class="vi">Điều tra & Giải pháp</span></p>
+                        <p class="text-lg font-bold">Behavioral Observation Scales (BOS)</p>
+                    </div>
+                    <div class="bg-gGrey p-4 border-2 border-gBlack lg:col-span-3 flex flex-col justify-center">
+                        <p class="font-black text-gBlack uppercase mb-1"><span class="en">Real-World Action & Positive Outcome</span><span class="vi">Hành động thực tế & Kết quả</span></p>
+                        <p class="text-sm font-medium">
+                            <span class="en">HR audited POS login data, mathematically proving Minh’s absenteeism. HR bypassed the toxic manager and implemented a Digital <strong>BOS</strong> via app. Tracked by barcode scans, completely eliminating emotional bias.<br><strong>Outcome:</strong> Minh placed on a data-backed PIP and resigned. Bloated salary redistributed as 'Skill-Retention Bonuses'. <strong>Turnover dropped to 0%.</strong></span>
+                            <span class="vi">HR kiểm tra dữ liệu đăng nhập máy POS, chứng minh bằng số liệu việc Minh bỏ vị trí. HR bỏ qua người quản lý yếu kém và áp dụng thang đo <strong>BOS (Hành vi Quan sát được)</strong> bằng kỹ thuật số qua app. Chấm công bằng mã vạch, loại bỏ hoàn toàn cảm tính cá nhân.<br><strong>Kết quả:</strong> Minh bị đưa vào diện PIP (Cải thiện hiệu suất) và tự nghỉ. Lương dư ra được chia lại thành "Thưởng giữ chân kỹ năng" cho người giỏi. <strong>Tỷ lệ nghỉ việc giảm về 0%.</strong></span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TIME MACHINE & CORE INSIGHT -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="strict-box p-6 bg-gBlack text-gWhite hard-shadow lg:col-span-2">
+                    <h3 class="text-2xl font-black text-gOrange mb-4 uppercase">4. <span class="en">If Time Turned Back (Proactive Interventions)</span><span class="vi">Nếu thời gian quay lại (Can thiệp chủ động)</span></h3>
+                    <p class="text-sm font-bold text-gGrey mb-4"><span class="en">If Mr. Nam could rewind time, what should he have done?</span><span class="vi">Nếu anh Nam (HR) có thể quay ngược thời gian, anh ấy nên làm gì?</span></p>
+                    <ul class="space-y-4 text-sm font-medium">
+                        <li><strong class="text-gOrange"><span class="en">Proactive Pay Equity Audit (Session 7):</span><span class="vi">Kiểm toán Cấu trúc Lương:</span></strong> <span class="en">Use market benchmarks to ensure Pay Compression/tenure bias isn't penalizing 'A' performers.</span><span class="vi">Đánh giá lại cấu trúc lương theo thị trường để đảm bảo tình trạng Lương nén (Pay compression) hay thâm niên không trừng phạt người giỏi.</span></li>
+                        <li><strong class="text-gOrange"><span class="en">Pulse Surveys & Faces Scale (Session 7):</span><span class="vi">Khảo sát Chớp nhoáng (Pulse Surveys):</span></strong> <span class="en">Exit interviews are autopsies. Deploy anonymous mobile pulse surveys to catch Psychological Withdrawal early.</span><span class="vi">Phỏng vấn nghỉ việc chỉ là khám nghiệm tử thi. Phải dùng khảo sát ẩn danh thường xuyên để bắt được nhịp "Rút lui tâm lý" trước khi họ chính thức nộp đơn.</span></li>
+                        <li><strong class="text-gOrange"><span class="en">Rigorous Needs Assessment (Session 6):</span><span class="vi">Phân tích Nhu cầu Đào tạo (Person Analysis):</span></strong> <span class="en">Conduct a Person Analysis on Minh to diagnose Ability vs. Motivation. You cannot cure a motivational deficit with cultural empathy.</span><span class="vi">Phải phân tích rõ Minh đang thiếu Năng lực (cần đào tạo) hay thiếu Động lực (cần kỷ luật). Không thể dùng sự "thông cảm văn hóa" để chữa bệnh lười biếng.</span></li>
+                    </ul>
+                </div>
+                
+                <div class="strict-box-orange p-6 hard-shadow flex flex-col justify-center text-center">
+                    <h3 class="text-xl font-black text-gBlack bg-gWhite mb-4 uppercase p-2">5. <span class="en">Core Insight</span><span class="vi">Bài học cốt lõi</span></h3>
+                    <p class="text-md font-bold leading-relaxed">
+                        <span class="en">"Structural agility at the store level fails entirely if compensation architecture does not match the required expertise. Relying on cultural empathy to mask managerial cowardice actively destroys OCB. Loyalty is forged through data-driven Distributive Justice."</span>
+                        <span class="vi">"Sự linh hoạt ở cửa hàng sẽ sụp đổ hoàn toàn nếu cấu trúc lương không theo kịp yêu cầu chuyên môn. Dùng sự 'thông cảm văn hóa' để che đậy sự hèn nhát của quản lý sẽ phá nát ý thức cống hiến (OCB). Lòng trung thành hiện nay phải được rèn bằng Công Bằng Phân Phối dựa trên Dữ liệu."</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CASE 2: MANAGER LEVEL -->
+    <section id="case2" class="w-full py-24 px-6 bg-gWhite border-b-8 border-gBlack">
+        <div class="max-w-7xl mx-auto">
+            <div class="mb-12 text-right">
+                <div class="text-gOrange font-black tracking-widest uppercase mb-2 text-2xl"><span class="en">Case 2: Manager Level</span><span class="vi">Tình Huống 2: Cấp Quản Lý</span></div>
+                <h2 class="text-5xl md:text-7xl font-black text-gBlack uppercase leading-none"><span class="en">Broken Psychological Contract</span><span class="vi">Phá Vỡ Hợp Đồng Tâm Lý</span></h2>
+            </div>
+
+            <!-- Context & Role Play Side-by-Side -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-12">
+                
+                <!-- Character Context (Col 1-4) -->
+                <div class="lg:col-span-4 strict-box-grey p-6 hard-shadow border-t-8 border-gBlack flex flex-col">
+                    <h3 class="text-xl font-black text-gBlack uppercase mb-4 border-b-2 border-gBlack pb-2">1. <span class="en">The Characters (Jan 2026)</span><span class="vi">Bối Cảnh (Tháng 1/2026)</span></h3>
+                    <div class="space-y-4">
+                        <div class="bg-gWhite p-3 border-2 border-gBlack">
+                            <p class="font-black text-gOrange uppercase"><span class="en">The Elite Star: Mai (29)</span><span class="vi">Ngôi sao: Mai (29)</span></p>
+                            <p class="text-xs font-medium"><span class="en">Category Manager (Skincare). Elite 'A+' talent. FY2025: <strong>Grew revenue by 20% (+20B VND)</strong>, secured favorable margins with L'Oréal/Vichy.</span><span class="vi">Quản lý Ngành hàng. Nhân tài loại 'A+'. Năm 2025: <strong>Kéo doanh thu tăng 20% (+20 Tỷ VND)</strong>, đàm phán thành công lợi nhuận khủng với L'Oréal/Vichy.</span></p>
+                        </div>
+                        <div class="bg-gWhite p-3 border-2 border-gBlack">
+                            <p class="font-black text-gBlack uppercase"><span class="en">The Toxic Boss: Ms. Hà (42)</span><span class="vi">Sếp độc hại: Ms. Hà (42)</span></p>
+                            <p class="text-xs font-medium"><span class="en">Commercial Director. Transactional leadership, intense micromanager, driven purely by ego and control.</span><span class="vi">Giám đốc Thương mại. Phong cách lãnh đạo Giao dịch (Transactional), quản lý vi mô cực đoan, bị chi phối hoàn toàn bởi cái tôi và quyền lực.</span></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Role Play (Col 5-12) -->
+                <div class="lg:col-span-8 strict-box p-6 bg-gBlack text-gWhite hard-shadow border-t-8 border-gOrange flex flex-col">
+                    <h3 class="text-2xl font-black text-gOrange mb-4 uppercase border-b-2 border-gWhite pb-2">2. <span class="en">Role Play Script: A Two-Part Drama</span><span class="vi">Role Play: Vở kịch 2 hồi</span></h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 h-full">
+                        <!-- Part 1 -->
+                        <div class="flex flex-col">
+                            <p class="text-sm font-bold text-gWhite uppercase bg-gOrange px-2 py-1 mb-2 inline-block"><span class="en">Part 1: The Exit Interview</span><span class="vi">Hồi 1: Phỏng vấn nghỉ việc</span></p>
+                            <p class="text-[10px] font-bold text-gGrey mb-3 uppercase tracking-widest">(Monica acts as Mai, highly frustrated. Long acts as Mr. Tuấn, HR).</p>
+                            <div class="space-y-3 font-medium text-xs role-play-dialogue">
+                                <p><strong class="text-gOrange uppercase">Tuấn (HR):</strong> <span class="en">"Mai, you drove 20 Billion VND in growth. Our vendors love you. Why the sudden jump to Hasaki?"</span><span class="vi">"Mai, em mang về 20 Tỷ tăng trưởng. Đối tác ai cũng ưng em. Sao tự nhiên lại nhảy sang Hasaki?"</span></p>
+                                <p><strong class="text-gWhite uppercase">Mai:</strong> <span class="en">"Tuấn, the trust is totally gone. I delivered 20 billion, secured Vichy end-caps. And what did I get? Ms. Hà blocked my Senior Manager promotion because I didn't reply to her Zalo text at 11:30 PM on a Saturday! Instead, she hires an external guy who doesn't know a serum from a toner."</span><span class="vi">"Anh Tuấn, niềm tin đổ vỡ hết rồi. Em đem về 20 tỷ, giành được ụ trưng bày của Vichy. Rồi em được gì? Bà Hà chặn đường lên Senior Manager của em chỉ vì em không trả lời tin nhắn Zalo lúc 11 rưỡi đêm cuối tuần! Xong bả tuyển một gã ất ơ bên ngoài vào, người mà còn chả phân biệt nổi serum với toner."</span></p>
+                                <p><strong class="text-gOrange uppercase">Tuấn (HR):</strong> <span class="en">"Wait, did she give you actual, performance-based feedback? Try to problem-solve?"</span><span class="vi">"Khoan đã, bả có cho em feedback dựa trên hiệu suất công việc không? Có cùng em giải quyết vấn đề không?"</span></p>
+                                <p><strong class="text-gWhite uppercase">Mai:</strong> <span class="en">"Of course not! 'Tell-and-Sell'. She edits my emails to L'Oréal! Zero autonomy. I need a boss who evaluates financial results, not blind obedience. I'm done."</span><span class="vi">"Tất nhiên là không! Bả toàn áp đặt 'Tell-and-Sell'. Bả tự tay sửa từng cái email em gửi cho L'Oréal luôn! Không có một chút tự chủ nào. Em cần một người sếp đánh giá qua kết quả kinh doanh, chứ không phải sự phục tùng mù quáng. Em nghỉ."</span></p>
+                            </div>
+                        </div>
+
+                        <!-- Part 2 -->
+                        <div class="flex flex-col border-t-2 md:border-t-0 md:border-l-2 border-gDarkGrey pt-4 md:pt-0 md:pl-4">
+                            <p class="text-sm font-bold text-gBlack uppercase bg-gWhite px-2 py-1 mb-2 inline-block"><span class="en">Part 2: HR Investigation</span><span class="vi">Hồi 2: Nhân sự chất vấn</span></p>
+                            <p class="text-[10px] font-bold text-gGrey mb-3 uppercase tracking-widest">(Monica switches to Ms. Hà, arrogant/defensive. Long is Tuấn, HR).</p>
+                            <div class="space-y-3 font-medium text-xs role-play-dialogue">
+                                <p><strong class="text-gOrange uppercase">Tuấn (HR):</strong> <span class="en">"Hà! Mai walked out with our L'Oréal relationships. Her MBO is an 'A+'. Why block her and hire externally? You've created a crisis."</span><span class="vi">"Chị Hà! Mai vừa nghỉ việc và kéo theo cả mối quan hệ với L'Oréal đi rồi. Điểm MBO của ẻm là 'A+'. Sao chị chặn đường thăng tiến của ẻm rồi tuyển người ngoài vào? Chị đang tạo ra một cuộc khủng hoảng đấy."</span></p>
+                                <p><strong class="text-gWhite uppercase">Ms. Hà:</strong> <span class="en">"(Scoffs) HR only looks at spreadsheets. Mai is a loose cannon. Sure, 20 billion, but she didn't CC me on the regional alignment email! Blatant insubordination. I need someone who copies my formatting and makes ME look good. This new guy brings me coffee."</span><span class="vi">"(Nhếch mép) Mấy người bên HR chỉ biết nhìn bảng Excel. Con Mai đó khó bảo lắm. Chắc, 20 tỷ đấy, nhưng nó gửi email cho Head Region mà dám không CC tôi! Chống đối rành rành. Tôi cần một đứa biết copy đúng format của tôi và làm cho TÔI đẹp mặt trước Board. Thằng mới này ít ra sáng nào cũng mua cà phê cho tôi."</span></p>
+                                <p><strong class="text-gOrange uppercase">Tuấn (HR):</strong> <span class="en">"Performance is based on MBOs, not who buys coffee! Did you give specific, constructive feedback?"</span><span class="vi">"Hiệu suất đánh giá bằng MBOs, chứ không phải bằng ly cà phê! Chị có đưa ra feedback cụ thể, xây dựng nào cho năng lực của ẻm không?"</span></p>
+                                <p><strong class="text-gWhite uppercase">Ms. Hà:</strong> <span class="en">"I told her to align with my vision! I'm the Director, not a babysitter. If she can't handle my style, she doesn't belong here."</span><span class="vi">"Tôi bảo nó phải theo đúng tầm nhìn của tôi! Tôi là Giám đốc, không phải bảo mẫu. Không chịu được phong cách của tôi thì biến."</span></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analysis Structure: Academic -> Reality -> Root Cause -> Solution -->
+            <div class="strict-box p-8 bg-gWhite hard-shadow mb-12">
+                <h3 class="text-3xl font-black text-gBlack uppercase mb-8 border-b-4 border-gBlack pb-2">3. <span class="en">Analysis & Strategic Solutions</span><span class="vi">Phân tích & Giải pháp chiến lược</span></h3>
+                
+                <!-- ROW 1: OUTCOMES -->
+                <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-8 items-stretch">
+                    <div class="bg-gBlack text-gWhite p-4 flex flex-col justify-center">
+                        <p class="font-black uppercase text-xl text-gOrange"><span class="en">Academic Concept</span><span class="vi">Khái niệm học thuật</span></p>
+                        <p class="text-lg font-bold">HRM Outcomes (Session 8)</p>
+                    </div>
+                    <div class="bg-gGrey p-4 border-2 border-gBlack lg:col-span-3 flex flex-col justify-center">
+                        <p class="font-black text-gBlack uppercase mb-1"><span class="en">The Reality: The Double-Vacancy Crisis</span><span class="vi">Thực tế: Khủng hoảng "Ghế Trống Kép"</span></p>
+                        <p class="text-sm font-medium">
+                            <span class="en"><strong>Revenue Trajectory Frozen:</strong> The 20B VND annualized growth halted instantly. External hire caused Q1 2026 targets to be completely missed. <strong>Deviant Workplace Behavior:</strong> Betrayed Mai took intellectual capital & negotiation leverage directly to Hasaki. <strong>Catastrophic HRM Drain:</strong> Executive headhunter fees (25% of annual salary) to replace BOTH roles exceeded <strong>1.5 Billion VND</strong>.</span>
+                            <span class="vi"><strong>Doanh thu đóng băng:</strong> Đà tăng trưởng 20 Tỷ VND bị khựng lại ngay lập tức. Người mới không có chuyên môn khiến toàn bộ mục tiêu Q1/2026 vỡ lở. <strong>Hành vi chống đối nơi làm việc:</strong> Bị phản bội, Mai đem toàn bộ chất xám và quyền lực đàm phán sang thẳng Hasaki. <strong>Tổn thất Nhân sự thảm khốc:</strong> Phí headhunter (25% lương năm) để tìm người thay cả 2 vị trí này ngốn hơn <strong>1.5 Tỷ VND</strong>.</span>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- ROW 2: ROOT CAUSE 1 (MOTIVATION) -->
+                <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-8 items-stretch">
+                    <div class="bg-gBlack text-gWhite p-4 flex flex-col justify-center">
+                        <p class="font-black uppercase text-xl text-gOrange"><span class="en">Root Cause 1</span><span class="vi">Nguyên nhân 1</span></p>
+                        <p class="text-lg font-bold">Motivation & Job Design (Session 4 & 7)</p>
+                    </div>
+                    <div class="bg-gGrey p-4 border-2 border-gBlack lg:col-span-2 flex flex-col justify-center">
+                        <p class="font-black text-gBlack uppercase mb-1"><span class="en">The Breakdown</span><span class="vi">Sự sụp đổ</span></p>
+                        <p class="text-sm font-medium">
+                            <span class="en"><strong>McClelland’s Need Theory:</strong> Ms. Hà driven by toxic <em>Need for Power</em>, viewing Mai's competence as a threat. <strong>Job Characteristics Model:</strong> Micromanagement destroyed Mai's <em>Autonomy</em>. <strong>Psychological Contract:</strong> The core promise (Crush KPI = Promotion) was fundamentally betrayed.</span>
+                            <span class="vi"><strong>Thuyết Nhu cầu:</strong> Bà Hà bị ám ảnh bởi <em>Nhu cầu Quyền lực</em> độc hại, coi sự xuất sắc của Mai là mối đe dọa. <strong>Mô hình Đặc điểm Công việc:</strong> Thói quản lý vi mô (sửa email) triệt tiêu hoàn toàn <em>Quyền Tự chủ</em> của Mai. <strong>Hợp đồng Tâm lý:</strong> Lời hứa cốt lõi (Đạt 20 tỷ = Lên chức) bị phản bội trắng trợn.</span>
+                        </p>
+                    </div>
+                    <div class="strict-box p-4 bg-gWhite lg:col-span-1 flex flex-col justify-center">
+                        <p class="font-black text-gBlack uppercase mb-2 text-center text-xs"><span class="en">20B VND Trajectory Freeze</span><span class="vi">Đứt gãy Doanh thu 20 Tỷ</span></p>
+                        <div class="chart-container" style="height: 150px;">
+                            <div id="revenuePlot" class="w-full h-full"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ROW 3: ROOT CAUSE 2 (PERFORMANCE) -->
+                <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-8 items-stretch">
+                    <div class="bg-gBlack text-gWhite p-4 flex flex-col justify-center">
+                        <p class="font-black uppercase text-xl text-gOrange"><span class="en">Root Cause 2</span><span class="vi">Nguyên nhân 2</span></p>
+                        <p class="text-lg font-bold">Performance Mgt Failures (Session 6)</p>
+                    </div>
+                    <div class="bg-gGrey p-4 border-2 border-gBlack lg:col-span-3 flex flex-col justify-center">
+                        <p class="font-black text-gBlack uppercase mb-1"><span class="en">The Breakdown</span><span class="vi">Sự sụp đổ</span></p>
+                        <p class="text-sm font-medium">
+                            <span class="en">Utilized toxic <strong>"Tell-and-Sell"</strong> approach rather than "Problem-Solving". Committed intentional <strong>Deflation Bias (Appraisal Politics)</strong> to suppress objective ratings to consolidate power, offering only vague demands for "alignment" instead of Specific Feedback.</span>
+                            <span class="vi">Sử dụng phong cách phản hồi <strong>"Áp đặt" (Tell-and-Sell)</strong> thay vì cùng giải quyết vấn đề. Cố tình sử dụng <strong>Thiên kiến Hạ bệ (Chính trị trong đánh giá)</strong> để dìm điểm hiệu suất nhằm củng cố quyền lực, đưa ra những lý do mơ hồ như "không cùng tầm nhìn" thay vì phản hồi dựa trên công việc.</span>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- ROW 4: PROPOSED SOLUTION & INVESTIGATION -->
+                <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 items-stretch">
+                    <div class="bg-gOrange text-gWhite p-4 flex flex-col justify-center">
+                        <p class="font-black uppercase text-xl text-gBlack"><span class="en">Investigation & Fix</span><span class="vi">Điều tra & Giải pháp</span></p>
+                        <p class="text-lg font-bold">Calibration Committees & 360-Feedback</p>
+                    </div>
+                    <div class="bg-gGrey p-4 border-2 border-gBlack lg:col-span-3 flex flex-col justify-center">
+                        <p class="font-black text-gBlack uppercase mb-1"><span class="en">Real-World Action & Positive Outcome</span><span class="vi">Hành động thực tế & Kết quả</span></p>
+                        <p class="text-sm font-medium">
+                            <span class="en">HR triggered formal Zalo audit. <strong>Ms. Hà terminated for gross mismanagement.</strong> HR instituted Mandatory <strong>Calibration Committees</strong> (3 executives must review MBOs before denying a promotion) and <strong>360-Degree Feedback</strong> (subordinates rate Directors on EQ).<br><strong>Outcome:</strong> 3 internal talents safely promoted by March without managerial bias.</span>
+                            <span class="vi">HR tiến hành kiểm toán Zalo nội bộ. <strong>Bà Hà bị sa thải lập tức vì yếu kém quản lý.</strong> HR áp dụng <strong>Hội đồng Hiệu chuẩn bắt buộc</strong> (3 giám đốc phải cùng xem xét điểm MBO trước khi từ chối thăng tiến của ai đó) và <strong>Đánh giá 360 độ</strong> (cấp dưới chấm điểm EQ của sếp).<br><strong>Kết quả:</strong> Tới tháng 3, 3 nhân tài nội bộ được thăng chức an toàn, không còn bị trù dập.</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TIME MACHINE & CORE INSIGHT -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="strict-box p-6 bg-gBlack text-gWhite hard-shadow lg:col-span-2">
+                    <h3 class="text-2xl font-black text-gOrange mb-4 uppercase">4. <span class="en">If Time Turned Back (Proactive Interventions)</span><span class="vi">Nếu thời gian quay lại (Can thiệp chủ động)</span></h3>
+                    <p class="text-sm font-bold text-gGrey mb-4"><span class="en">If Mr. Tuấn could hit rewind to save Mai, what is the proactive HR playbook?</span><span class="vi">Nếu anh Tuấn (HR) có thể quay lại để cứu Mai, kịch bản chủ động là gì?</span></p>
+                    <ul class="space-y-4 text-sm font-medium">
+                        <li><strong class="text-gOrange"><span class="en">Formal Succession Planning (Session 5 & 7):</span><span class="vi">Quy hoạch Kế nhiệm (Succession Planning):</span></strong> <span class="en">Officially identify Mai as 'Next-in-Line' based on KPIs to structurally bind the Psychological Contract, preventing secret external hires.</span><span class="vi">Phải chính thức đưa Mai vào diện 'Quy hoạch Kế nhiệm' dựa trên KPI để ràng buộc bằng văn bản Hợp đồng Tâm lý, chặn đứng việc sếp tự ý tuyển người ngoài.</span></li>
+                        <li><strong class="text-gOrange"><span class="en">The 'Tell-and-Listen' Safety Net:</span><span class="vi">Mạng lưới An toàn (Skip-level check-ins):</span></strong> <span class="en">Routinely conduct informal 'skip-level' interviews with high-performers to expose toxic Need for Power and harassment early.</span><span class="vi">HR phải chủ động phỏng vấn vượt cấp (skip-level) với các nhân sự xuất sắc để sớm phát hiện ra các hành vi quấy rối hoặc lạm quyền của quản lý cấp trung.</span></li>
+                        <li><strong class="text-gOrange"><span class="en">Transformational Leadership Coaching:</span><span class="vi">Đào tạo Lãnh đạo Chuyển đổi:</span></strong> <span class="en">Ms. Hà required immediate intervention to transition from a rigid Transactional enforcer to a Transformational Leader.</span><span class="vi">Bà Hà cần bị bắt buộc đi học để chuyển đổi từ một kẻ Lãnh đạo Giao dịch cứng nhắc sang một Nhà Lãnh đạo Chuyển đổi biết phát triển con người.</span></li>
+                    </ul>
+                </div>
+                
+                <div class="strict-box-orange p-6 hard-shadow flex flex-col justify-center text-center">
+                    <h3 class="text-xl font-black text-gBlack bg-gWhite mb-4 uppercase p-2">5. <span class="en">Core Insight</span><span class="vi">Bài học cốt lõi</span></h3>
+                    <p class="text-md font-bold leading-relaxed">
+                        <span class="en">"High-level sales KPIs do not excuse toxic leadership. HR must operate as a strategic check-and-balance system. Allowing Appraisal Politics to override objective MBO data hands your revenue and market share directly to your competitors."</span>
+                        <span class="vi">"Số chốt sale cao không thể là kim bài miễn tử cho thói lãnh đạo độc hại. HR phải là hệ thống kiểm soát quyền lực chiến lược. Để cho chính trị nội bộ chà đạp lên dữ liệu MBO thực tế chính là đang dâng hai tay doanh thu và thị phần cho đối thủ."</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- WRAP-UP & CONCLUSION -->
+    <section id="wrapup" class="w-full py-24 px-6 bg-gGrey border-b-8 border-gBlack">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center max-w-5xl mx-auto mb-16">
+                <h2 class="text-5xl md:text-7xl font-black text-gBlack mb-12 uppercase"><span class="en">Wrap-Up & Conclusion</span><span class="vi">Tổng Kết & Kết Luận</span></h2>
+                
+                <div class="strict-box p-8 bg-gWhite hard-shadow text-left border-l-8 border-gOrange mb-12">
+                    <p class="text-2xl md:text-3xl font-black text-gBlack mb-6 uppercase leading-tight">
+                        <span class="en">"We observe a disturbing symmetry between the Store Level in 2025 and the Corporate Level in 2026. In both instances, the root cause was identical: <br><span class="text-gOrange">Subjective Feelings and Rating Errors overrode Facts and Objective Data.</span>"</span>
+                        <span class="vi">"Chúng ta thấy một sự trùng hợp đáng sợ giữa Cửa hàng năm 2025 và Trụ sở chính năm 2026. Ở cả hai nơi, nguyên nhân gốc rễ chỉ có một: <br><span class="text-gOrange">Cảm Tính và Lỗi Đánh Giá đã chà đạp lên Dữ Liệu và Sự Thật Khách Quan.</span>"</span>
+                    </p>
+                    <div class="space-y-4 text-lg font-bold text-gDarkGrey bg-gGrey p-6 border-2 border-gBlack">
+                        <p class="en">• At the store level, a manager committed a Contrast Error to protect an underperformer simply to 'save face'.</p>
+                        <p class="vi">• Ở cửa hàng, quản lý mắc Lỗi Tương phản, bảo vệ kẻ yếu kém chỉ để 'giữ thể diện'.</p>
+                        <p class="en">• At the corporate level, a Director weaponized Appraisal Politics to punish a top-performer simply to protect her ego.</p>
+                        <p class="vi">• Ở trụ sở, Giám đốc vũ khí hóa Chính trị Đánh giá để trừng phạt người giỏi chỉ để thỏa mãn cái tôi.</p>
+                    </div>
+                </div>
+                
+                <p class="text-xl md:text-2xl font-black text-gWhite bg-gBlack uppercase tracking-tight inline-block px-6 py-4 hard-shadow">
+                    <span class="en">"If Guardian Vietnam wants to maintain a Sustainable Competitive Advantage, we must rigidly adhere to three non-negotiable HRM rules:"</span>
+                    <span class="vi">"Để Guardian Việt Nam duy trì Lợi thế Cạnh tranh Bền vững, chúng ta buộc phải tuân thủ 3 nguyên tắc Nhân sự bất di bất dịch:"</span>
+                </p>
+            </div>
+
+            <!-- The 3 Pillars -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="strict-box data-callout p-8 bg-gWhite flex flex-col border-t-8 border-t-gBlack">
+                    <h3 class="text-2xl font-black text-gBlack mb-4 uppercase border-b-4 border-gBlack pb-2"><span class="en">1. Measure Behaviors, Not Feelings</span><span class="vi">1. Đo Lường Hành Vi, Không Đo Cảm Tính</span></h3>
+                    <p class="font-medium text-gDarkGrey text-md leading-relaxed">
+                        <span class="en">We must permanently shift to <strong>Behavioral Observation Scales (BOS)</strong>. Compensating people based on objective measurements is the only mathematically sound way to guarantee Distributive Justice.</span>
+                        <span class="vi">Phải chuyển dịch vĩnh viễn sang <strong>Thang đo Hành vi (BOS)</strong>. Trả lương dựa trên dữ liệu khách quan là cách duy nhất về mặt toán học để bảo vệ Công bằng Phân phối.</span>
+                    </p>
+                </div>
+                
+                <div class="strict-box-orange data-callout p-8 flex flex-col border-t-8 border-t-gWhite transform md:-translate-y-4">
+                    <h3 class="text-2xl font-black text-gWhite mb-4 uppercase border-b-4 border-gWhite pb-2"><span class="en">2. Eradicate Appraisal Politics</span><span class="vi">2. Triệt Tiêu Chính Trị Đánh Giá</span></h3>
+                    <p class="font-medium text-white text-md leading-relaxed">
+                        <span class="en">We must make <strong>Calibration Meetings</strong> mandatory across all departments. Career trajectory must be dictated by actual MBOs achieved, completely insulated from managerial bias or cultural compliance.</span>
+                        <span class="vi">Phải bắt buộc có <strong>Hội đồng Hiệu chuẩn (Calibration)</strong> ở mọi phòng ban. Lộ trình thăng tiến phải dựa trên MBO thực tế, cách ly hoàn toàn khỏi định kiến cá nhân hay sự "vâng lời" văn hóa.</span>
+                    </p>
+                </div>
+
+                <div class="strict-box data-callout p-8 bg-gWhite flex flex-col border-t-8 border-t-gBlack">
+                    <h3 class="text-2xl font-black text-gBlack mb-4 uppercase border-b-4 border-gBlack pb-2"><span class="en">3. Listen Before They Leave</span><span class="vi">3. Lắng Nghe Trước Khi Quá Muộn</span></h3>
+                    <p class="font-medium text-gDarkGrey text-md leading-relaxed">
+                        <span class="en">Exit interviews are autopsies—they only tell you why the patient died. We must deploy proactive <strong>Pulse Surveys</strong> to diagnose and cure psychological withdrawal while the employee is still in the building.</span>
+                        <span class="vi">Phỏng vấn nghỉ việc chỉ là khám nghiệm tử thi—nó chỉ báo lý do bệnh nhân chết. Phải dùng <strong>Khảo sát Chớp nhoáng (Pulse Surveys)</strong> để chữa bệnh "rút lui tâm lý" khi nhân viên vẫn còn đang ngồi trong công ty.</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Radar Chart -->
+            <div class="strict-box p-8 mt-20 max-w-5xl mx-auto hard-shadow bg-gWhite border-8 border-gBlack">
+                <h3 class="text-center font-black text-3xl md:text-4xl text-gBlack mb-8 uppercase"><span class="en">Strategic Impact of HR Interventions</span><span class="vi">Tác Động Chiến Lược Của Hệ Thống HR</span></h3>
+                <div class="chart-container" style="height: 450px; max-height: 500px; max-width: 800px;">
+                    <canvas id="radarChart"></canvas>
+                </div>
+                <div class="key-takeaway mt-12 text-center bg-gWhite text-gBlack border-l-8 border-gBlack border-t-2 border-r-2 border-b-2">
+                    <span class="en">DATA INSIGHT: The implementation of BOS and Calibration directly maximized Top Talent Retention and Objective MBO Validity, curing the Dysfunctional Turnover.</span>
+                    <span class="vi">KIẾN TẠO DỮ LIỆU: Việc áp dụng BOS và Hội đồng Hiệu chuẩn đã trực tiếp tối đa hóa khả năng giữ chân nhân tài và tính khách quan của MBO, chấm dứt hoàn toàn khủng hoảng nghỉ việc.</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="w-full bg-gBlack pt-24 pb-12 text-center text-gWhite border-t-8 border-gOrange">
+        <div class="max-w-5xl mx-auto px-6">
+            <p class="font-black text-4xl md:text-5xl text-gWhite mb-12 uppercase leading-tight tracking-tighter">
+                <span class="en">"In conclusion, employee attitudes are inextricably linked to the financial bottom line. <br><br><span class="text-gOrange bg-gWhite px-4 py-2 inline-block mt-4">Human Resources is not merely an administrative department; it is the ultimate strategic shield protecting a company's productivity and revenue from the ravages of bad management.</span>"</span>
+                <span class="vi">"Thái độ của nhân viên quyết định trực tiếp đến lợi nhuận cuối cùng. <br><br><span class="text-gOrange bg-gWhite px-4 py-2 inline-block mt-4">Phòng Nhân sự không phải là bộ phận hành chính bù nhìn; nó là lá chắn chiến lược tối thượng bảo vệ năng suất và dòng tiền của công ty khỏi sự tàn phá của những quản lý tồi.</span>"</span>
+            </p>
+            <p class="text-xl font-bold tracking-widest text-gGrey uppercase mt-16 mb-4">
+                <span class="en">Thank you, Professor and class, for your time. We will now open the floor for an academic dialogue and Q&A!</span>
+                <span class="vi">Cảm ơn Thầy và các bạn đã lắng nghe. Phần Q&A xin phép được bắt đầu!</span>
+            </p>
+            <p class="text-sm font-black tracking-widest text-gOrange uppercase">MBA 34 • CFVG • Group 13</p>
+        </div>
+    </footer>
+
+</main>
+
+<script>
+// --- BILINGUAL TOGGLE LOGIC ---
+let isEnglish = true;
+function toggleLanguage() {
+    isEnglish = !isEnglish;
+    const btn = document.getElementById('lang-btn');
+    
+    if(isEnglish) {
+        document.querySelectorAll('.vi').forEach(el => el.style.display = 'none');
+        document.querySelectorAll('.en').forEach(el => el.style.display = 'inline'); // or block depending on element, relying on CSS specificity is safer. Let's use a class toggle.
+        btn.innerText = '🇻🇳 Đọc Tiếng Việt';
+    } else {
+        document.querySelectorAll('.en').forEach(el => el.style.display = 'none');
+        document.querySelectorAll('.vi').forEach(el => el.style.display = 'inline');
+        btn.innerText = '🇬🇧 Read English';
+    }
+    
+    // Update chart labels dynamically based on language
+    updateChartsLanguage();
+}
+
+// Initial setup for displays via JS to ensure CSS class consistency
+document.querySelectorAll('.vi').forEach(el => el.style.display = 'none');
+document.querySelectorAll('.en').forEach(el => el.style.display = 'inline');
+
+
+// --- CHART.JS LABEL WRAPPER & TOOLTIP ---
+function wrapLabel(label, maxChars = 16) {
+    if (label.length <= maxChars) return label;
+    const words = label.split(' ');
+    const lines = [];
+    let currentLine = words[0];
+    for (let i = 1; i < words.length; i++) {
+        const word = words[i];
+        if (currentLine.length + word.length + 1 <= maxChars) {
+            currentLine += ' ' + word;
+        } else {
+            lines.push(currentLine);
+            currentLine = word;
+        }
+    }
+    lines.push(currentLine);
+    return lines;
+}
+
+const tooltipConfig = {
+    callbacks: {
+        title: function(tooltipItems) {
+            const item = tooltipItems[0];
+            let label = item.chart.data.labels[item.dataIndex];
+            if (Array.isArray(label)) {
+                return label.join(' ');
+            } else {
+                return label;
+            }
+        }
+    }
+};
+
+// Global chart variables for dynamic updating
+let eqChart, radChart, revPlot;
+
+function updateChartsLanguage() {
+    if(eqChart) {
+        eqChart.data.labels = isEnglish ? 
+            [wrapLabel('Lâm (A-Player, Absorbed Double Workload)', 16), wrapLabel('Minh (C-Player, High Absenteeism)', 16)] :
+            [wrapLabel('Lâm (A-Player, Gánh 200% việc)', 16), wrapLabel('Minh (C-Player, Trốn việc)', 16)];
+        eqChart.data.datasets[0].label = isEnglish ? 'Effort Inputs (%)' : 'Nỗ lực Đầu vào (%)';
+        eqChart.data.datasets[1].label = isEnglish ? 'Financial Outcomes (Base Pay Index)' : 'Thu nhập (Lương cứng)';
+        eqChart.options.scales.y.title.text = isEnglish ? 'Relative Index Score' : 'Điểm Chỉ số Tương đối';
+        eqChart.update();
+    }
+    
+    if(radChart) {
+        radChart.data.labels = isEnglish ? 
+            [wrapLabel('Distributive Justice Guarantee', 16), wrapLabel('Objective MBO Validity', 16), wrapLabel('Employee Autonomy Levels', 16), wrapLabel('Leadership EQ Competency', 16), wrapLabel('Top Talent Retention Rate', 16)] :
+            [wrapLabel('Đảm bảo Công bằng Phân phối', 16), wrapLabel('Giá trị Đo lường MBO', 16), wrapLabel('Mức độ Tự chủ Công việc', 16), wrapLabel('Năng lực EQ Lãnh đạo', 16), wrapLabel('Tỷ lệ Giữ chân Nhân tài', 16)];
+        radChart.data.datasets[0].label = isEnglish ? 'Pre-Crisis (Toxic Culture)' : 'Trước (Văn hóa Độc hại)';
+        radChart.data.datasets[1].label = isEnglish ? 'Post-Implementation (Strategic HR)' : 'Sau (Kiểm soát HR)';
+        radChart.update();
+    }
+
+    if(document.getElementById('revenuePlot').data) {
+        const layoutUpdate = {
+            'xaxis.title.text': isEnglish ? 'Quarters' : 'Quý',
+            'yaxis.title.text': isEnglish ? 'Revenue (Billion VND)' : 'Doanh thu (Tỷ VND)'
+        };
+        const trace1Update = { name: isEnglish ? 'Trajectory (With Mai)' : 'Quỹ đạo (Có Mai)', x: [isEnglish ? ['Q1 25', 'Q2 25', 'Q3 25', 'Q4 25', 'Q1 26 (Plan)'] : ['Q1 25', 'Q2 25', 'Q3 25', 'Q4 25', 'Q1 26 (Mục tiêu)']]};
+        const trace2Update = { name: isEnglish ? 'Actual Revenue (Mai Exits)' : 'Thực tế (Mai nghỉ)', x: [isEnglish ? ['Q1 25', 'Q2 25', 'Q3 25', 'Q4 25', 'Q1 26 (Actual)'] : ['Q1 25', 'Q2 25', 'Q3 25', 'Q4 25', 'Q1 26 (Thực tế)']]};
+        
+        Plotly.relayout('revenuePlot', layoutUpdate);
+        Plotly.restyle('revenuePlot', {name: [trace1Update.name, trace2Update.name]}, [0, 1]);
+        // Update x-axis labels is slightly trickier in plotly restyle, recreating data arrays
+        Plotly.restyle('revenuePlot', {x: [isEnglish ? ['Q1 25', 'Q2 25', 'Q3 25', 'Q4 25', 'Q1 26 (Plan)'] : ['Q1 25', 'Q2 25', 'Q3 25', 'Q4 25', 'Q1 26 (Mục tiêu)']]}, [0]);
+        Plotly.restyle('revenuePlot', {x: [isEnglish ? ['Q1 25', 'Q2 25', 'Q3 25', 'Q4 25', 'Q1 26 (Actual)'] : ['Q1 25', 'Q2 25', 'Q3 25', 'Q4 25', 'Q1 26 (Thực tế)']]}, [1]);
+    }
+}
+
+
+document.addEventListener('DOMContentLoaded', function() {
+    
+    Chart.defaults.font.family = '"Be Vietnam Pro", sans-serif';
+    Chart.defaults.color = '#050505';
+
+    // Chart 1: Equity Theory (Bar Chart)
+    const equityCtx = document.getElementById('equityChart').getContext('2d');
+    eqChart = new Chart(equityCtx, {
+        type: 'bar',
+        data: {
+            labels: [
+                wrapLabel('Lâm (A-Player, Absorbed Double Workload)', 16), 
+                wrapLabel('Minh (C-Player, High Absenteeism)', 16)
+            ],
+            datasets: [
+                {
+                    label: 'Effort Inputs (%)',
+                    data: [95, 30],
+                    backgroundColor: '#050505',
+                    borderColor: '#050505',
+                    borderWidth: 2,
+                    barPercentage: 0.6
+                },
+                {
+                    label: 'Financial Outcomes (Base Pay Index)',
+                    data: [80, 100],
+                    backgroundColor: ['#E5E7EB', '#FF5A00'],
+                    borderColor: '#050505',
+                    borderWidth: 2,
+                    barPercentage: 0.6
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                tooltip: tooltipConfig,
+                legend: { 
+                    position: 'bottom',
+                    labels: { font: { weight: '900', size: 12 } }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 110,
+                    title: { display: true, text: 'Relative Index Score', font: { weight: '900', size: 14 } },
+                    grid: { color: '#050505', lineWidth: 1 },
+                    border: { color: '#050505', width: 2 }
+                },
+                x: {
+                    grid: { display: false },
+                    ticks: { font: { weight: '900', size: 12 } },
+                    border: { color: '#050505', width: 2 }
+                }
+            }
+        }
+    });
+
+    // Chart 2: Revenue Trajectory (Plotly ScatterGL)
+    const trace1 = {
+        x: ['Q1 25', 'Q2 25', 'Q3 25', 'Q4 25', 'Q1 26 (Plan)'],
+        y: [5, 10, 15, 20, 25],
+        mode: 'lines+markers',
+        type: 'scattergl',
+        name: 'Trajectory (With Mai)',
+        line: {color: '#9CA3AF', width: 4, dash: 'dot'},
+        marker: {size: 14, color: '#050505', line: {width: 2, color: '#050505'}}
+    };
+    const trace2 = {
+        x: ['Q1 25', 'Q2 25', 'Q3 25', 'Q4 25', 'Q1 26 (Actual)'],
+        y: [5, 10, 15, 20, 15],
+        mode: 'lines+markers',
+        type: 'scattergl',
+        name: 'Actual Revenue (Mai Exits)',
+        line: {color: '#FF5A00', width: 6},
+        marker: {size: 18, symbol: 'square', color: '#FF5A00', line: {width: 3, color: '#050505'}}
+    };
+    const layout = {
+        title: false,
+        margin: { t: 20, b: 60, l: 60, r: 20 },
+        plot_bgcolor: '#FFFFFF',
+        paper_bgcolor: '#FFFFFF',
+        font: { family: '"Be Vietnam Pro", sans-serif', color: '#050505' },
+        xaxis: { 
+            gridcolor: '#E5E7EB', 
+            tickfont: { size: 12, weight: '900' },
+            showline: true, linewidth: 2, linecolor: '#050505'
+        },
+        yaxis: { 
+            title: 'Revenue (Billion VND)', 
+            gridcolor: '#E5E7EB', 
+            titlefont: { weight: '900', size: 14 },
+            showline: true, linewidth: 2, linecolor: '#050505'
+        },
+        legend: { orientation: 'h', y: -0.3, x: 0.5, xanchor: 'center', font: { weight: '900', size: 12 } }
+    };
+    const config = { responsive: true, displayModeBar: false };
+    Plotly.newPlot('revenuePlot', [trace1, trace2], layout, config);
+
+    // Chart 3: Organizational Health (Radar Chart)
+    const radarCtx = document.getElementById('radarChart').getContext('2d');
+    radChart = new Chart(radarCtx, {
+        type: 'radar',
+        data: {
+            labels: [
+                wrapLabel('Distributive Justice Guarantee', 16),
+                wrapLabel('Objective MBO Validity', 16),
+                wrapLabel('Employee Autonomy Levels', 16),
+                wrapLabel('Leadership EQ Competency', 16),
+                wrapLabel('Top Talent Retention Rate', 16)
+            ],
+            datasets: [{
+                label: 'Pre-Crisis (Toxic Culture)',
+                data: [30, 40, 25, 20, 15],
+                backgroundColor: 'rgba(229, 231, 235, 0.5)',
+                borderColor: '#050505',
+                pointBackgroundColor: '#050505',
+                borderWidth: 2,
+                fill: true
+            }, {
+                label: 'Post-Implementation (Strategic HR)',
+                data: [90, 85, 80, 85, 95],
+                backgroundColor: 'rgba(255, 90, 0, 0.2)',
+                borderColor: '#FF5A00',
+                pointBackgroundColor: '#FF5A00',
+                pointBorderColor: '#050505',
+                pointBorderWidth: 2,
+                borderWidth: 4,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                tooltip: tooltipConfig,
+                legend: { 
+                    position: 'bottom',
+                    labels: { font: { weight: '900', size: 14 }, padding: 20 }
+                }
+            },
+            scales: {
+                r: {
+                    angleLines: { color: '#050505', lineWidth: 2 },
+                    grid: { color: '#D1D5DB', circular: false, lineWidth: 2 },
+                    pointLabels: { font: { size: 13, weight: '900' }, color: '#050505' },
+                    ticks: { display: false, max: 100, min: 0, stepSize: 20 }
+                }
+            }
+        }
+    });
+});
+</script>
+</body>
+</html>
